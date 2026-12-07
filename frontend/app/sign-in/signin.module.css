@@ -8,3 +8,14 @@
 .createAccount { min-height: var(--ui-control-height, 48px); padding: 12px 20px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--auth-border); border-radius: 12px; color: var(--auth-blue); font-size: 16px; font-weight: 600; }
 .createAccount:hover { background: var(--panel, #f1f4fa); }
 
+.authPosition {
+    padding-top: clamp(3rem, 10vh, 7rem);
+    padding-bottom: 2.5rem;
+  }
+  
+  @media (max-width: 600px), (max-height: 700px) {
+    .authPosition {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+  }

@@ -1,0 +1,32 @@
+.bar,
+.guest {
+  padding: 12px clamp(20px, 3vw, 40px);
+  background: #eef3fc;
+  color: #203858;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.bar button {
+  margin: 8px 12px 0 0;
+  padding: 8px 12px;
+  border: 1px solid #1645a6;
+  border-radius: 6px;
+  background: #fff;
+  color: #1645a6;
+  font: inherit;
+  cursor: pointer;
+}
+
+.import {
+  margin-top: 10px;
+}
+
+.guest {
+  background: #f7f5ed;
+}
+
+.guest a {
+  color: #1645a6;
+  text-decoration: underline;
+}

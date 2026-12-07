@@ -895,3 +895,34 @@ input[type="checkbox"] {
   .landing .hero-visual { position: relative; left: -20px; }
   .landing .hero-copy { padding-left: 24px; }
 }
+
+.lantern-home .lantern-home__hero {
+  min-height: auto;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.lantern-home .lantern-home__hero h1 {
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
+  line-height: 1.05;
+  margin-block-end: 1rem;
+}
+
+.lantern-home .lantern-home__hero p {
+  font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+  line-height: 1.55;
+}
+
+.lantern-home .lantern-home__section {
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+.lantern-home .lantern-home__section h2 {
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  line-height: 1.15;
+  margin-block-end: 0.75rem;
+}
+
+.lantern-home .lantern-home__section p {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}

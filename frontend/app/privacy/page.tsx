@@ -49,6 +49,7 @@ export default function PrivacyPage() {
           account.
         </p>
 
+<<<<<<< HEAD
         <h2>Deleting saved progress</h2>
 
         <p>
@@ -59,6 +60,8 @@ export default function PrivacyPage() {
           itself, contact the Lantern team.
         </p>
 
+=======
+>>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
         <h2>Other services</h2>
 
         <p>

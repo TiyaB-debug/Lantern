@@ -1,13 +1,20 @@
 import { redirect } from "next/navigation";
 import LanternNav from "@/components/LanternNav";
 import SignOutButton from "@/components/SignOutButton";
+<<<<<<< HEAD
 import DeleteProgressButton from "@/components/DeleteProgressButton";
+=======
+>>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ProfilePage({
   searchParams,
 }: {
+<<<<<<< HEAD
   searchParams: Promise<{ signOut?: string; deleted?: string }>;
+=======
+  searchParams: Promise<{ signOut?: string }>;
+>>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
 }) {
   const status = await searchParams;
   const supabase = await createClient();
@@ -34,6 +41,7 @@ export default async function ProfilePage({
           account save status above before switching devices.
         </p>
 
+<<<<<<< HEAD
         {status.deleted === "1" && (
           <p role="status">
             Your saved progress was deleted from your account and
@@ -41,6 +49,8 @@ export default async function ProfilePage({
           </p>
         )}
 
+=======
+>>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
         {status.signOut === "failed" && (
           <p role="alert">
             Sign-out failed. Please try again.
@@ -48,6 +58,7 @@ export default async function ProfilePage({
         )}
 
         <SignOutButton />
+<<<<<<< HEAD
 
         <h2>Your data</h2>
 
@@ -57,6 +68,8 @@ export default async function ProfilePage({
         </p>
 
         <DeleteProgressButton userId={user.id} />
+=======
+>>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
       </main>
     </>
   );

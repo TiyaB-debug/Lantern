@@ -10,8 +10,11 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [hasSession, setHasSession] = useState(false);
 
-  async function handleSignUp(event: FormEvent<HTMLFormElement>) {
+  async function handleSignUp(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
     if (loading) return;
 
@@ -30,13 +33,14 @@ export default function SignUpPage() {
       return;
     }
 
-    // Change this rule together with the password hint below.
     if (
       password.length < 8 ||
       !/[a-zA-Z]/.test(password) ||
       !/[0-9]/.test(password)
     ) {
-      setError("Use at least 8 characters, including a letter and a number.");
+      setError(
+        "Use at least 8 characters, including a letter and a number.",
+      );
       return;
     }
 
@@ -45,11 +49,15 @@ export default function SignUpPage() {
     try {
       const supabase = createClient();
 
-      // Supabase manages the password; name is saved as user metadata.
-      const { data, error: signupError } = await supabase.auth.signUp({
+      const {
+        data,
+        error: signupError,
+      } = await supabase.auth.signUp({
         email,
         password,
         options: {
+          emailRedirectTo:
+            `${window.location.origin}/auth/callback`,
           data: {
             full_name: name,
           },
@@ -57,21 +65,26 @@ export default function SignUpPage() {
       });
 
       if (signupError) {
-        setError(signupError.message);
+        setError(
+          "Your account couldn’t be created. Try again, or sign in if you already have an account.",
+        );
         return;
       }
 
-      // Email confirmation settings determine whether a session is returned.
+      setHasSession(Boolean(data.session));
+
       setMessage(
         data.session
-          ? "Your account is ready. You’re signed in."
-          : "Check your email for a confirmation link. If you already have an account, sign in instead."
+          ? "Your account is ready. Open your dashboard to bring your browser progress into your account."
+          : "Check your email for a confirmation link. If you already have an account, sign in instead.",
       );
 
       form.reset();
       setShowPassword(false);
     } catch {
-      setError("We couldn’t connect. Please check your connection and try again.");
+      setError(
+        "We couldn’t connect. Please check your connection and try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -79,26 +92,51 @@ export default function SignUpPage() {
 
   return (
     <div className={styles.page}>
-      {/* Figma uses a logo-only header on account pages. */}
       <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="Lantern home">
-          <img src="/auth/brand-mark.svg" alt="" width={34} height={34} />
+        <Link
+          href="/"
+          className={styles.brand}
+          aria-label="Lantern home"
+        >
+          <img
+            src="/figma/dashboard/brand.svg"
+            alt=""
+            width={34}
+            height={34}
+          />
+
           <span>Lantern</span>
         </Link>
       </header>
 
       <main className={styles.main}>
-        <section className={styles.card} aria-labelledby="signup-title">
+        <section
+          className={styles.card}
+          aria-labelledby="signup-title"
+        >
           <div className={styles.content}>
             <div className={styles.introduction}>
-              <h1 id="signup-title">Create your account</h1>
-              <p>Join Lantern to start exploring your career direction.</p>
+              <h1 id="signup-title">
+                Create your account
+              </h1>
+
+              <p>
+                Create an account to access your dashboard.
+                You can also explore before signing up.
+              </p>
             </div>
 
-            <form onSubmit={handleSignUp} className={styles.form}>
-              <fieldset className={styles.fields} disabled={loading}>
+            <form
+              onSubmit={handleSignUp}
+              className={styles.form}
+            >
+              <fieldset
+                className={styles.fields}
+                disabled={loading}
+              >
                 <div className={styles.field}>
                   <label htmlFor="name">Name</label>
+
                   <input
                     id="name"
                     name="name"
@@ -112,6 +150,7 @@ export default function SignUpPage() {
 
                 <div className={styles.field}>
                   <label htmlFor="email">Email address</label>
+
                   <input
                     id="email"
                     name="email"
@@ -129,7 +168,9 @@ export default function SignUpPage() {
                     <input
                       id="password"
                       name="password"
-                      type={showPassword ? "text" : "password"}
+                      type={
+                        showPassword ? "text" : "password"
+                      }
                       autoComplete="new-password"
                       placeholder="Create a password"
                       aria-describedby="password-hint"
@@ -140,8 +181,14 @@ export default function SignUpPage() {
                     <button
                       type="button"
                       className={styles.visibility}
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      onClick={() =>
+                        setShowPassword(!showPassword)
+                      }
+                      aria-label={
+                        showPassword
+                          ? "Hide password"
+                          : "Show password"
+                      }
                       aria-pressed={showPassword}
                       aria-controls="password"
                     >
@@ -154,13 +201,16 @@ export default function SignUpPage() {
                     </button>
                   </div>
 
-                  <p id="password-hint" className={styles.hint}>
-                    Use at least 8 characters, including a letter and a number.
+                  <p
+                    id="password-hint"
+                    className={styles.hint}
+                  >
+                    Use at least 8 characters, including a
+                    letter and a number.
                   </p>
                 </div>
               </fieldset>
 
-              {/* Errors and success messages are announced to screen readers. */}
               {error && (
                 <p className={styles.error} role="alert">
                   {error}
@@ -168,9 +218,30 @@ export default function SignUpPage() {
               )}
 
               {message && (
-                <p className={styles.success} role="status">
-                  {message}
-                </p>
+                <div
+                  className={styles.success}
+                  role="status"
+                >
+                  <p>{message}</p>
+
+                  <Link
+                    href={
+                      hasSession
+                        ? "/dashboard"
+                        : "/sign-in"
+                    }
+                  >
+                    {hasSession
+                      ? "Open my dashboard →"
+                      : "Sign in after confirming my email →"}
+                  </Link>
+
+                  <p>
+                    <Link href="/assessment">
+                      Continue with the quick check
+                    </Link>
+                  </p>
+                </div>
               )}
 
               <div className={styles.action}>
@@ -180,25 +251,35 @@ export default function SignUpPage() {
                   disabled={loading || Boolean(message)}
                   aria-busy={loading}
                 >
-                  {loading ? "Creating account…" : "Create account"}
+                  {loading
+                    ? "Creating account…"
+                    : "Create account"}
                 </button>
 
                 <p className={styles.legal}>
-                  By creating an account, you agree to our{" "}
-                  <Link href="/terms">Terms</Link> and{" "}
-                  <Link href="/privacy">Privacy Policy</Link>.
+                  After signing in, choose whether to bring
+                  your guest progress into your account.{" "}
+                  <Link href="/privacy">
+                    Read how your data is stored
+                  </Link>
+                  .
                 </p>
               </div>
             </form>
 
             <p className={styles.alternative}>
-              Already have an account? <Link href="/sign-in">Sign in</Link>
+              Already have an account?{" "}
+              <Link href="/sign-in">Sign in</Link>
+              <br />
+
+              <Link href="/assessment">
+                Explore without an account
+              </Link>
             </p>
           </div>
         </section>
       </main>
 
-      {/* Footer stays below the content on smaller screens. */}
       <footer className={styles.footer}>
         <p>© {new Date().getFullYear()} Lantern</p>
         <p>Your next chapter starts with you</p>

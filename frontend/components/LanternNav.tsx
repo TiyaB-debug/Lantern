@@ -13,7 +13,7 @@ const tabs = [
 ];
 
 export default function LanternNav() {
-  const path = usePathname();
+  const path = usePathname() ?? "";
   return (
     <header className="dashboard-header">
       <Link className="dashboard-brand" href="/dashboard">
@@ -22,7 +22,7 @@ export default function LanternNav() {
       </Link>
       <nav className="dashboard-nav" aria-label="Main navigation">
         {tabs.map(([href, label]) => (
-          <Link key={href} href={href} aria-current={path === href || path.startsWith(href + "/") || (href === "/explore" && path.startsWith("/careers/")) || (href === "/assessment" && path === "/results") ? "page" : undefined}>
+          <Link key={href} href={href} aria-current={path === href || path.startsWith(href + "/") || (href === "/explore" && path.startsWith("/career/")) || (href === "/assessment" && path === "/results") ? "page" : undefined}>
             {label}
           </Link>
         ))}

@@ -1,0 +1,19 @@
+-- Lets a signed-in user delete their own saved progress rows.
+-- Run this in the Supabase SQL editor (or with the Supabase CLI) before using
+-- the "Delete my saved progress" button.
+begin;
+
+grant delete
+on public.lantern_progress
+to authenticated;
+
+drop policy if exists lantern_progress_delete
+on public.lantern_progress;
+
+create policy lantern_progress_delete
+on public.lantern_progress
+for delete
+to authenticated
+using ((select auth.uid()) = user_id);
+
+commit;

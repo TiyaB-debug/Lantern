@@ -49,19 +49,27 @@ export default function PrivacyPage() {
           account.
         </p>
 
-<<<<<<< HEAD
-        <h2>Deleting saved progress</h2>
+        <h2>Your profile, photo, and resume</h2>
 
         <p>
-          When you are signed in, the Your data section of your
-          profile page has a button that deletes the progress
-          saved to your account, along with this device’s copy.
-          It keeps your sign-in. To delete the sign-in account
-          itself, contact the Lantern team.
+          If you add them, your name, age, role, location, bio, starting point, weekly time, work setting,
+          links, notification choices, profile photo, and resume
+          are saved to your account. The photo and resume are kept
+          in private storage that only you can open. Lantern does
+          not share your profile with anyone.
         </p>
 
-=======
->>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
+        <h2>Deleting your data</h2>
+
+        <p>
+          The “Sign out or delete data” section of your profile page can delete the
+          progress saved to your account, along with this device’s
+          copy, and keeps your sign-in. You can also delete your
+          whole account there. That permanently removes your
+          sign-in, profile, photo, resume, and saved progress.
+          It can’t be undone.
+        </p>
+
         <h2>Other services</h2>
 
         <p>

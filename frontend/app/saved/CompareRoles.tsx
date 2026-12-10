@@ -4,19 +4,36 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { readSaved, writeSaved } from "@/lib/storage";
 import type { Occupation } from "@/lib/types";
+import PriorityBanner from "@/components/journey/PriorityBanner";
+import { firstSentence, readJourney, zoneText, checksFor } from "@/lib/journey";
 import styles from "./compare.module.css";
 
 const rows = [
-  { label: "The work", value: (role: Occupation) => role.description },
-  { label: "Typical preparation", value: (role: Occupation) => role.job_zone
-    ? `O*NET Job Zone ${role.job_zone} of 5`
-    : "Preparation data unavailable" },
+  { label: "The work", value: (role: Occupation) => firstSentence(role.description) },
+  { label: "Typical preparation", value: (role: Occupation) => zoneText(role.job_zone) },
   { label: "Skills used in the role", value: (role: Occupation) => [...role.skills]
     .sort((a, b) => b.importance - a.importance)
-    .slice(0, 5)
+    .slice(0, 4)
     .map((skill) => skill.name)
     .join(", ") || "Skills data unavailable" },
 ];
+
+function WeighUp() {
+  const [questions, setQuestions] = useState<string[]>([]);
+  useEffect(() => {
+    const journey = readJourney();
+    setQuestions(journey ? checksFor(journey.priorities) : []);
+  }, []);
+  if (!questions.length) return null;
+  return (
+    <section className={styles.banner} aria-labelledby="weigh-heading">
+      <h2 id="weigh-heading" style={{ fontSize: 16, margin: "0 0 6px" }}>Which question would help you decide?</h2>
+      <ul style={{ margin: 0, paddingLeft: 18 }}>
+        {questions.map((question) => <li key={question}>{question}</li>)}
+      </ul>
+    </section>
+  );
+}
 
 export default function CompareRoles() {
   const [roles, setRoles] = useState<Occupation[] | null>(null);
@@ -79,7 +96,8 @@ export default function CompareRoles() {
       )}
       {!!roles?.length && (
         <>
-          <p className={styles.banner}>
+          <PriorityBanner />
+          <p className={styles.note}>
             {roles.length === 1 ? "Save another role in Explore to compare it with this one." : "Your saved roles are stored in this browser."}
           </p>
           <div className={styles.scroll} tabIndex={0} role="region" aria-label="Side-by-side comparison">
@@ -124,6 +142,7 @@ export default function CompareRoles() {
               </tbody>
             </table>
           </div>
+          <WeighUp />
           <p className={styles.note}>Job Zones describe the education, experience, and training typically needed for a role.</p>
         </>
       )}

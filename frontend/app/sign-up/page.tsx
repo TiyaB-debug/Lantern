@@ -11,6 +11,7 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [hasSession, setHasSession] = useState(false);
+  const [existingAccount, setExistingAccount] = useState(false);
 
   async function handleSignUp(
     event: FormEvent<HTMLFormElement>,
@@ -20,6 +21,7 @@ export default function SignUpPage() {
 
     setError("");
     setMessage("");
+    setExistingAccount(false);
 
     const form = event.currentTarget;
     const fields = new FormData(form);
@@ -27,6 +29,9 @@ export default function SignUpPage() {
     const name = String(fields.get("name") ?? "").trim();
     const email = String(fields.get("email") ?? "").trim();
     const password = String(fields.get("password") ?? "");
+    const confirmPassword = String(
+      fields.get("confirmPassword") ?? "",
+    );
 
     if (!name) {
       setError("Please enter your name.");
@@ -44,6 +49,14 @@ export default function SignUpPage() {
       return;
     }
 
+    if (password !== confirmPassword) {
+      setError(
+        "The passwords don’t match. Enter the same password in both fields.",
+      );
+      document.getElementById("confirm-password")?.focus();
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -57,12 +70,28 @@ export default function SignUpPage() {
         password,
         options: {
           emailRedirectTo:
-            `${window.location.origin}/auth/callback`,
+            `${window.location.origin}/auth/callback?next=/welcome`,
           data: {
             full_name: name,
           },
         },
       });
+
+      // Supabase reports an existing email in two ways:
+      //  - with email confirmation off, it returns a "user_already_exists" error;
+      //  - with email confirmation on, it returns a user with no identities and no error.
+      const alreadyRegistered =
+        signupError?.code === "user_already_exists" ||
+        /already (registered|exists)/i.test(
+          signupError?.message ?? "",
+        ) ||
+        (!signupError && data.user?.identities?.length === 0);
+
+      if (alreadyRegistered) {
+        setExistingAccount(true);
+        setError("We have found an existing account.");
+        return;
+      }
 
       if (signupError) {
         setError(
@@ -75,7 +104,7 @@ export default function SignUpPage() {
 
       setMessage(
         data.session
-          ? "Your account is ready. Open your dashboard to bring your browser progress into your account."
+          ? "Your account is ready. Continue to finish setting up, then take the quiz."
           : "Check your email for a confirmation link. If you already have an account, sign in instead.",
       );
 
@@ -190,7 +219,7 @@ export default function SignUpPage() {
                           : "Show password"
                       }
                       aria-pressed={showPassword}
-                      aria-controls="password"
+                      aria-controls="password confirm-password"
                     >
                       <img
                         src="/auth/show-password.svg"
@@ -209,12 +238,42 @@ export default function SignUpPage() {
                     letter and a number.
                   </p>
                 </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="confirm-password">
+                    Confirm password
+                  </label>
+
+                  <div className={styles.password}>
+                    <input
+                      id="confirm-password"
+                      name="confirmPassword"
+                      type={
+                        showPassword ? "text" : "password"
+                      }
+                      autoComplete="new-password"
+                      placeholder="Enter your password again"
+                      minLength={8}
+                      required
+                    />
+                  </div>
+                </div>
               </fieldset>
 
               {error && (
-                <p className={styles.error} role="alert">
-                  {error}
-                </p>
+                <div className={styles.error} role="alert">
+                  <p>{error}</p>
+
+                  {existingAccount && (
+                    <p>
+                      <Link href="/sign-in">Sign in</Link> or{" "}
+                      <Link href="/forgot-password">
+                        reset your password
+                      </Link>
+                      .
+                    </p>
+                  )}
+                </div>
               )}
 
               {message && (
@@ -227,18 +286,18 @@ export default function SignUpPage() {
                   <Link
                     href={
                       hasSession
-                        ? "/dashboard"
+                        ? "/welcome"
                         : "/sign-in"
                     }
                   >
                     {hasSession
-                      ? "Open my dashboard →"
+                      ? "Continue setting up →"
                       : "Sign in after confirming my email →"}
                   </Link>
 
                   <p>
                     <Link href="/assessment">
-                      Continue with the quick check
+                      Skip setup and take the quiz
                     </Link>
                   </p>
                 </div>

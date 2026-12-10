@@ -1,8 +1,8 @@
 """
 build_occupations.py  (v2: matched to O*NET 31.0 CSV files)
 
-Joins O*NET interests, job zones, and skills with BLS OEWS wages into one
-occupations.json that the web app loads directly.
+Joins O*NET interests, job zones, and skills with BLS OEWS wages into
+frontend/occupations.json, which the web app loads directly.
 
 RUN FROM the project folder that contains db_31_0_csv/ :
     pip install pandas openpyxl
@@ -25,7 +25,8 @@ ONET_DIR = Path("db_31_0_csv")
 BLS_FILE = Path("bls/national_oews.xlsx")
 ONET_VERSION = "31.0"
 BLS_LABEL = "May 2025"
-OUT_FILE = "occupations.json"
+# Written straight into the web app, so there is only one copy of the data to keep in sync.
+OUT_FILE = "frontend/occupations.json"
 SKILL_NAMES_FILE = "skill_names.txt"
 
 # Riasec element IDs in career_interest_types.csv (Scale ID "OI")
@@ -141,6 +142,30 @@ if missing_checklist:
 else:
     print("All checklist skills match O*NET skill names.")
 
+# ---------- 4b. Day-to-day tasks (optional; the app works without them) ----------
+# Uses the top 5 tasks by importance for each occupation. If the two task files are not
+# in db_31_0_csv/, this step is skipped and role pages just show the description.
+tasks_by_occ = {}
+tasks_path, ratings_path = ONET_DIR / "task_statements.csv", ONET_DIR / "task_ratings.csv"
+if tasks_path.exists() and ratings_path.exists():
+    ts = pd.read_csv(tasks_path, dtype=str)
+    tr = pd.read_csv(ratings_path, dtype=str)
+    need_ts = ["O*NET-SOC Code", "Task ID", "Task"]
+    need_tr = ["O*NET-SOC Code", "Task ID", "Scale ID", "Data Value"]
+    if all(c in ts.columns for c in need_ts) and all(c in tr.columns for c in need_tr):
+        tr = tr[tr["Scale ID"] == "IM"].copy()
+        if "Recommend Suppress" in tr.columns:
+            tr = tr[tr["Recommend Suppress"] != "Y"]
+        tr["importance"] = tr["Data Value"].astype(float)
+        merged = ts[need_ts].merge(tr[["O*NET-SOC Code", "Task ID", "importance"]], on=["O*NET-SOC Code", "Task ID"])
+        for code, g in merged.sort_values("importance", ascending=False).groupby("O*NET-SOC Code"):
+            tasks_by_occ[code] = [t.strip() for t in g["Task"].head(5)]
+        print(f"Tasks loaded for {len(tasks_by_occ)} occupations")
+    else:
+        print("WARNING: task files found but columns differ; skipping tasks.")
+else:
+    print("NOTE: task_statements.csv / task_ratings.csv not found in db_31_0_csv; skipping tasks.")
+
 # ---------- 5. BLS wages (optional on first run) ----------
 if BLS_FILE.exists():
     bls = pd.read_excel(BLS_FILE, dtype=str)
@@ -162,6 +187,7 @@ df = occ.merge(riasec, on="onet_code").merge(jz, on="onet_code")
 df["soc7"] = df["onet_code"].str[:7]          # 15-2051.01 -> 15-2051 (BLS uses the 7-character code)
 df = df.merge(bls, on="soc7", how="left")
 df["skills"] = df["onet_code"].map(skills_by_occ)
+df["tasks"] = df["onet_code"].map(lambda c: tasks_by_occ.get(c, []))
 
 core = list(RIASEC.values()) + ["job_zone"]
 before = len(df)

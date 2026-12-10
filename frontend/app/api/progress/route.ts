@@ -207,7 +207,6 @@ export async function POST(request: Request) {
       400,
     );
   }
-<<<<<<< HEAD
 }
 
 function isSameOrigin(request: Request) {
@@ -287,6 +286,4 @@ export async function DELETE(request: Request) {
       503,
     );
   }
-=======
->>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
 }

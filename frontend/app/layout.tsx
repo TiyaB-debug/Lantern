@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link
           rel="preconnect"
@@ -36,6 +36,11 @@ export default function RootLayout({
       </head>
 
       <body suppressHydrationWarning>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var s=localStorage.getItem("lantern-text-size");if(s==="large")document.documentElement.style.zoom="1.15";else if(s==="larger")document.documentElement.style.zoom="1.3";}catch(e){}`,
+          }}
+        />
         <SplashScreen />
         <ProgressSync>{children}</ProgressSync>
       </body>

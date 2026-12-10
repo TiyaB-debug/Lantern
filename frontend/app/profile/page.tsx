@@ -1,20 +1,15 @@
 import { redirect } from "next/navigation";
 import LanternNav from "@/components/LanternNav";
-import SignOutButton from "@/components/SignOutButton";
-<<<<<<< HEAD
-import DeleteProgressButton from "@/components/DeleteProgressButton";
-=======
->>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
+import ProfileClient from "@/components/profile/ProfileClient";
 import { createClient } from "@/lib/supabase/server";
+import { PROFILE_FILES_BUCKET, toProfileRow, type ProfileRow } from "@/lib/profile";
+
+export const dynamic = "force-dynamic";
 
 export default async function ProfilePage({
   searchParams,
 }: {
-<<<<<<< HEAD
   searchParams: Promise<{ signOut?: string; deleted?: string }>;
-=======
-  searchParams: Promise<{ signOut?: string }>;
->>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
 }) {
   const status = await searchParams;
   const supabase = await createClient();
@@ -25,51 +20,41 @@ export default async function ProfilePage({
 
   if (!user) redirect("/sign-in");
 
+  const { data: row } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  const signUpName =
+    typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null;
+
+  const profile: ProfileRow = toProfileRow(user.id, row, signUpName);
+
+  let avatarUrl: string | null = null;
+  if (profile.avatar_path) {
+    const { data } = await supabase.storage
+      .from(PROFILE_FILES_BUCKET)
+      .createSignedUrl(profile.avatar_path, 3600);
+    avatarUrl = data?.signedUrl ?? null;
+  }
+
   return (
     <>
       <LanternNav />
 
       <main className="workspace narrow">
-        <h1>Your profile</h1>
-
-        <p>
-          Signed in as <strong>{user.email}</strong>
-        </p>
-
-        <p>
-          Your progress is cached on this device. Check the
-          account save status above before switching devices.
-        </p>
-
-<<<<<<< HEAD
         {status.deleted === "1" && (
-          <p role="status">
-            Your saved progress was deleted from your account and
-            this device.
-          </p>
+          <p role="status">Your saved progress was deleted from your account and this device.</p>
         )}
+        {status.signOut === "failed" && <p role="alert">Sign-out failed. Please try again.</p>}
 
-=======
->>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
-        {status.signOut === "failed" && (
-          <p role="alert">
-            Sign-out failed. Please try again.
-          </p>
-        )}
-
-        <SignOutButton />
-<<<<<<< HEAD
-
-        <h2>Your data</h2>
-
-        <p>
-          You can remove everything Lantern has saved for your
-          account. This keeps your sign-in so you can start over.
-        </p>
-
-        <DeleteProgressButton userId={user.id} />
-=======
->>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
+        <ProfileClient
+          userId={user.id}
+          email={user.email ?? ""}
+          initial={profile}
+          avatarUrl={avatarUrl}
+        />
       </main>
     </>
   );

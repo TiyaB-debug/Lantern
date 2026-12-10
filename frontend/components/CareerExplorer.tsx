@@ -15,6 +15,8 @@ import {
   writeSaved,
 } from "@/lib/storage";
 import type { Occupation, Profile } from "@/lib/types";
+import CompareModal from "@/components/journey/CompareModal";
+import styles from "@/components/journey/journey.module.css";
 
 export default function CareerExplorer({
   savedOnly = false,
@@ -30,6 +32,7 @@ export default function CareerExplorer({
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const [compare, setCompare] = useState<string[]>([]);
+  const [comparing, setComparing] = useState(false);
 
   useEffect(() => {
     setProfile(readProfile());
@@ -224,57 +227,34 @@ export default function CareerExplorer({
       </p>
 
       {chosen.length > 0 && (
-        <section className="comparison">
-          <h2>Compare careers</h2>
-
-          <p>
-            Select up to three careers. Remove a selection
-            using its Compare checkbox.
+        <div className={styles.compareBar} role="region" aria-label="Compare careers">
+          <p role="status">
+            {chosen.length === 1
+              ? "1 career selected. Pick one or two more to compare."
+              : `${chosen.length} careers selected${chosen.length === 3 ? " (the most you can compare)" : ""}.`}
           </p>
-
-          <div className="table-scroll">
-            <table>
-              <caption className="sr-only">
-                Selected career comparison
-              </caption>
-
-              <thead>
-                <tr>
-                  <th>Career</th>
-                  <th>Preparation</th>
-                  <th>Leading skills</th>
-                  <th>Wage</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {chosen.map((occupation) => (
-                  <tr key={occupation.onet_code}>
-                    <th>
-                      <Link
-                        href={`/career/${occupation.onet_code}`}
-                      >
-                        {occupation.title}
-                      </Link>
-                    </th>
-
-                    <td>Zone {occupation.job_zone}</td>
-
-                    <td>
-                      {occupation.skills
-                        .slice(0, 3)
-                        .map((skill) => skill.name)
-                        .join(", ")}
-                    </td>
-
-                    <td>{wage(occupation.median_wage)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={chosen.length < 2}
+              onClick={() => setComparing(true)}
+            >
+              Compare {chosen.length >= 2 ? chosen.length : ""} careers
+            </button>
+            <button
+              type="button"
+              className="text-button"
+              style={{ color: "#fff" }}
+              onClick={() => setCompare([])}
+            >
+              Clear
+            </button>
           </div>
-        </section>
+        </div>
       )}
+
+      <CompareModal roles={chosen} open={comparing && chosen.length >= 2} onClose={() => setComparing(false)} />
 
       {!filtered.length && (
         <p>

@@ -12,13 +12,8 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "next": "^16.5.0",
-<<<<<<< HEAD
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-=======
     "react": "latest",
     "react-dom": "latest"
->>>>>>> 0162a576cb56157c510edfa32f710c0abe9aa58e
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

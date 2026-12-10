@@ -94,54 +94,29 @@ export default function DashboardClient() {
             <div className="dashboard-route-options">
               <div className="dashboard-route">
                 <h3>
-                  <Icon name="clock" />
-                  5-minute check
+                  <Icon name="clipboard" />
+                  Career quiz
                 </h3>
 
                 <p className="dashboard-route-meta">
-                  A quick place to begin
+                  8 sections · About 10 minutes
                 </p>
 
                 <p>
-                  Reflect on your interests to find career
-                  directions to explore.
+                  Reflect on your interests, priorities, and
+                  working preferences. You can pause and come
+                  back any time.
                 </p>
 
                 <Link
                   className="dashboard-button"
                   href="/assessment"
                 >
-                  Start the 5-minute check
+                  {history === "draft"
+                    ? "Resume the quiz"
+                    : "Start the quiz"}
                   <Icon
                     name="arrow-white"
-                    width={12.5521}
-                    height={12.2}
-                  />
-                </Link>
-              </div>
-
-              <div className="dashboard-route">
-                <h3>
-                  <Icon name="clipboard" />
-                  Full assessment
-                </h3>
-
-                <p className="dashboard-route-meta">
-                  8 sections · A deeper look
-                </p>
-
-                <p>
-                  Reflect on your situation, priorities,
-                  and working preferences.
-                </p>
-
-                <Link
-                  className="dashboard-button dashboard-outline"
-                  href="/assessment/priorities"
-                >
-                  Start full assessment
-                  <Icon
-                    name="arrow-blue"
                     width={12.5521}
                     height={12.2}
                   />
@@ -150,9 +125,8 @@ export default function DashboardClient() {
             </div>
 
             <p className="dashboard-route-footnote">
-              The quick check suggests careers using your
-              interests. The full assessment provides a
-              reflection summary.
+              Your answers suggest career directions to explore,
+              and what to check about each one.
             </p>
           </section>
 
@@ -171,10 +145,10 @@ export default function DashboardClient() {
                 {history === "loading"
                   ? "Checking your progress…"
                   : history === "draft"
-                    ? "Quick check in progress"
+                    ? "Quiz in progress"
                     : history === "complete"
-                      ? "Your quick check is complete"
-                      : "No quick check yet"}
+                      ? "Your quiz is complete"
+                      : "No quiz yet"}
               </h3>
 
               <p>
@@ -182,7 +156,7 @@ export default function DashboardClient() {
                   ? "Pick up where you left off in this browser."
                   : history === "complete"
                     ? "Your completed answers are saved in this browser."
-                    : "Start with a few questions about what interests you."}
+                    : "Start with a few questions about what matters to you."}
               </p>
 
               {history !== "loading" && (
@@ -196,8 +170,8 @@ export default function DashboardClient() {
                   {history === "complete"
                     ? "View your results →"
                     : history === "draft"
-                      ? "Resume quick check →"
-                      : "Start quick check →"}
+                      ? "Resume the quiz →"
+                      : "Start the quiz →"}
                 </Link>
               )}
             </div>
@@ -206,21 +180,17 @@ export default function DashboardClient() {
               <h3>Revisit your answers</h3>
 
               <p>
-                You can edit your completed quick check
-                whenever your interests change.
+                You can retake the quiz whenever your
+                interests or priorities change.
               </p>
 
               {history === "complete" && (
                 <Link href="/assessment">
-                  Review quick check →
+                  Retake the quiz →
                 </Link>
               )}
 
-              <p>
-                <Link href="/assessment/priorities">
-                  Open full reflection →
-                </Link>
-              </p>
+
             </div>
           </aside>
         </div>

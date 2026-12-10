@@ -8,9 +8,11 @@ export async function GET(request: Request) {
 
   const code = url.searchParams.get("code");
 
+  const next = url.searchParams.get("next");
+
   const destination =
-    url.searchParams.get("next") === "/reset-password"
-      ? "/reset-password"
+    next === "/reset-password" || next === "/profile" || next === "/welcome"
+      ? next
       : "/dashboard";
 
   if (code) {
